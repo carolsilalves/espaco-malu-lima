@@ -13,9 +13,10 @@ window.SITE = {
     assunto: "Novo contato pelo site Espaço Malu Lima",
   },
 
-  frames: {
-    total: 160,
-    desktop: "assets/frames/desktop/f_{n}.webp",
-    mobile: "assets/frames/mobile/f_{n}.webp",
+  // Plano B: se o celular bloquear o vídeo (ex.: iPhone em pouca energia), toca estes quadros em vai e volta
+  quadros: {
+    total: 97,
+    desktop: "assets/quadros/pc/q_{n}.webp",
+    celular: "assets/quadros/cel/q_{n}.webp",
   },
 };

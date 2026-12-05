@@ -265,3 +265,37 @@ h1 em, h2 em { font-style: italic; color: var(--acento); }
 @media (max-width: 1000px) { .depoimentos .depoimento { max-width: calc((100% - 20px) / 2); } }
 @media (max-width: 640px) { .depoimentos .depoimento { max-width: 100%; } }
 @media (max-width: 860px) { .momento.momento--centro { left: 50%; right: auto; bottom: 12vh; } }
+
+/* ── Abertura com vídeo que toca sozinho ──────────────────────────────── */
+.cine { height: 100vh; height: 100svh; }
+.cine-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--fundo); }
+.cine-canvas { opacity: 0; transition: opacity .6s; }
+.cine.plano-b .cine-canvas { opacity: 1; }
+.cine .momento { max-width: 620px; }
+.cine.pronto .momento { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.cine .momento .botao { margin-top: 1.4em; }
+.cine-dica { text-decoration: none; color: inherit; opacity: 0; }
+.cine.pronto .cine-dica { opacity: .6; }
+.cine-pausa {
+  position: absolute; right: var(--gutter); bottom: 32px; z-index: 3; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--linha); background: rgb(13 11 9 / .45); color: var(--texto); cursor: pointer; opacity: .7;
+  display: grid; place-items: center; transition: opacity .3s; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.cine-pausa:hover, .cine-pausa:focus-visible { opacity: 1; }
+.ic-pausa { width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.ic-tocar { display: none; width: 0; height: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+.cine.video-parado .ic-pausa { display: none; }
+.cine.video-parado .ic-tocar { display: block; }
+@media (max-width: 760px) {
+  .cine .momento { left: var(--gutter); right: var(--gutter); bottom: 96px; }
+  .cine .painel--vidro { background: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .cine .titulo-abertura { font-size: clamp(34px, 10vw, 42px); text-shadow: 0 2px 18px rgb(0 0 0 / .6); }
+  .cine .apoio { font-size: 15px; line-height: 1.5; color: var(--texto); text-shadow: 0 1px 10px rgb(0 0 0 / .8); }
+  .cine-vinheta { background: linear-gradient(to bottom, rgb(0 0 0 / .3), transparent 22%, transparent 40%, rgb(13 11 9 / .82) 74%, var(--fundo) 100%); }
+  .cine-dica { display: none; }
+  .cine-pausa { bottom: 28px; left: var(--gutter); right: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cine .momento { opacity: 1; transform: none; filter: none; }
+  .cine-dica { display: none; }
+}

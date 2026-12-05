@@ -4,92 +4,75 @@
   const celular = matchMedia("(max-width: 760px)").matches;
 
 
-  /* ── Rolagem que toca o vídeo ─────────────────────────────────────────── */
+  /* ── Abertura: o vídeo toca sozinho, em vai e volta contínuo ─────────── */
+  // Se o navegador bloquear o vídeo (iPhone em pouca energia, economia de dados), toca os quadros num <canvas>.
   const cine = document.querySelector(".cine");
-  const canvas = cine && cine.querySelector(".cine-canvas");
-  if (cine && canvas && S.frames && S.frames.total) {
-    const ctx = canvas.getContext("2d");
-    const total = S.frames.total;
-    const padrao = celular ? S.frames.mobile : S.frames.desktop;
-    const src = (i) => padrao.replace("{n}", String(i + 1).padStart(4, "0"));
-    const quadros = new Array(total);
-    const momentos = [...cine.querySelectorAll(".momento")];
-    let alvo = 0, atual = 0, desenhado = -1;
+  const video = cine && cine.querySelector(".cine-video");
+  if (cine && video) {
+    const canvas = cine.querySelector(".cine-canvas");
+    const botao = cine.querySelector(".cine-pausa");
+    const mostrarTexto = () => cine.classList.add("pronto");
+    let pausadoPeloUsuario = false, planoB = null;
 
-    const carregar = (i) => {
-      if (quadros[i]) return quadros[i];
-      const img = new Image();
-      img.decoding = "async";
-      img.src = src(i);
-      img.onload = () => { if (Math.round(atual) === i || desenhado === -1) desenhar(i, true); };
-      return (quadros[i] = img);
+    video.muted = true; video.defaultMuted = true; video.setAttribute("muted", ""); video.loop = true;
+    video.poster = celular ? video.dataset.posterCelular : video.dataset.posterDesktop;
+    video.src = celular ? video.dataset.celular : video.dataset.desktop;
+
+    const marcar = () => {
+      const parado = planoB ? planoB.parado : video.paused;
+      cine.classList.toggle("video-parado", parado);
+      if (botao) botao.setAttribute("aria-label", parado ? "Tocar vídeo" : "Pausar vídeo");
     };
 
-    // Carrega em passadas (1 a cada 8, depois 1 a cada 4…) para cobrir o filme inteiro cedo
-    carregar(0);
-    if (!reduzir) {
-      const fila = [];
-      for (const passo of [8, 4, 2, 1]) for (let i = 0; i < total; i += passo) if (!fila.includes(i)) fila.push(i);
-      let k = 0;
-      const lote = () => { for (let n = 0; n < 6 && k < fila.length; n++) carregar(fila[k++]); if (k < fila.length) setTimeout(lote, 40); };
-      lote();
-    }
-
-    const pronto = (i) => quadros[i] && quadros[i].complete && quadros[i].naturalWidth;
-    const maisProximo = (i) => {
-      for (let d = 0; d < total; d++) {
-        if (pronto(i - d)) return i - d;
-        if (pronto(i + d)) return i + d;
-      }
-      return -1;
+    // Plano B: quadros em vai e volta, ~12 por segundo
+    const iniciarPlanoB = () => {
+      if (planoB || !canvas || !S.quadros) return;
+      const Q = S.quadros, total = Q.total, padrao = celular ? Q.celular : Q.desktop;
+      const imgs = [];
+      for (let k = 0; k < total; k++) { const im = new Image(); im.decoding = "async"; im.src = padrao.replace("{n}", String(k + 1).padStart(3, "0")); imgs.push(im); }
+      const ctx = canvas.getContext("2d");
+      const ajustar = () => { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; };
+      ajustar(); addEventListener("resize", ajustar);
+      planoB = { parado: false };
+      let i = 0, dir = 1, ultimo = 0;
+      const passo = (t) => {
+        requestAnimationFrame(passo);
+        if (planoB.parado || t - ultimo < 80) return;
+        const im = imgs[i];
+        if (!im.complete || !im.naturalWidth) return; // espera o quadro carregar
+        ultimo = t;
+        const cw = canvas.width, ch = canvas.height, e = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+        const w = im.naturalWidth * e, h = im.naturalHeight * e;
+        ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+        cine.classList.add("plano-b");
+        i += dir; if (i >= total - 1 || i <= 0) dir = -dir;
+      };
+      requestAnimationFrame(passo);
+      mostrarTexto(); marcar();
     };
 
-    const ajustar = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(canvas.clientWidth * dpr);
-      canvas.height = Math.round(canvas.clientHeight * dpr);
-      desenhado = -1;
-      desenhar(Math.round(atual), true);
+    const tocar = () => {
+      if (pausadoPeloUsuario || planoB) return;
+      video.playbackRate = 0.85;
+      const t = video.play();
+      if (t) t.catch(() => { if (!pausadoPeloUsuario) iniciarPlanoB(); });
     };
 
-    function desenhar(i, forcar) {
-      const j = maisProximo(i);
-      if (j < 0 || (j === desenhado && !forcar)) return;
-      const img = quadros[j];
-      const cw = canvas.width, ch = canvas.height;
-      const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // "cover"
-      const w = img.naturalWidth * escala, h = img.naturalHeight * escala;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
-      desenhado = j;
-    }
+    video.addEventListener("playing", () => { marcar(); setTimeout(mostrarTexto, 1400); });
+    video.addEventListener("pause", marcar);
+    video.addEventListener("loadeddata", tocar, { once: true });
+    video.addEventListener("error", iniciarPlanoB);
+    tocar();
+    // Garantia: se em 4s o vídeo não andou, entra o plano B
+    setTimeout(() => { mostrarTexto(); if (video.paused && !pausadoPeloUsuario) iniciarPlanoB(); }, 4000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !planoB && video.paused) tocar(); });
 
-    const progresso = () => {
-      const r = cine.getBoundingClientRect();
-      const curso = cine.offsetHeight - innerHeight;
-      return Math.min(1, Math.max(0, -r.top / (curso || 1)));
-    };
-
-    const atualizarMomentos = (p) => {
-      for (const m of momentos) {
-        const de = parseFloat(m.dataset.de || 0), ate = parseFloat(m.dataset.ate || 1);
-        m.classList.toggle("ativo", p >= de && (p < ate || (ate >= 1 && p >= 1)));
-      }
-      cine.classList.toggle("andou", p > 0.02);
-    };
-
-    const quadro = () => {
-      alvo = progresso() * (total - 1);
-      atual += (alvo - atual) * 0.18; // suaviza: sensação de filme, não de slide
-      if (Math.abs(alvo - atual) < 0.05) atual = alvo;
-      desenhar(Math.round(atual));
-      atualizarMomentos(atual / (total - 1));
-      requestAnimationFrame(quadro);
-    };
-
-    addEventListener("resize", ajustar);
-    ajustar();
-    if (reduzir) atualizarMomentos(0);
-    else requestAnimationFrame(quadro);
+    if (botao) botao.addEventListener("click", () => {
+      if (planoB) { planoB.parado = !planoB.parado; }
+      else if (video.paused) { pausadoPeloUsuario = false; tocar(); }
+      else { pausadoPeloUsuario = true; video.pause(); }
+      marcar();
+    });
   }
 
   /* ── Parallax leve nas artes ──────────────────────────────────────────── */

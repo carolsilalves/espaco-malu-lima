@@ -7,14 +7,14 @@
   <meta name="description" content="Limpeza de pele, design de sobrancelhas, massagem e manicure com Malu Faria Lima, no bairro Olinda, em Uberaba-MG. Agende pelo WhatsApp.">
   <meta property="og:title" content="Espaço Malu Lima · Beleza &amp; Estética">
   <meta property="og:description" content="Limpeza de pele, sobrancelhas, massagem e unhas no bairro Olinda, em Uberaba-MG.">
-  <meta property="og:image" content="assets/frames/desktop/f_0001.webp">
+  <meta property="og:image" content="assets/og.jpg">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0d0b09">
   <link rel="icon" href="assets/logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/frames/desktop/f_0001.webp">
+  
   <link rel="stylesheet" href="estilo.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BeautySalon","name":"Espaço Malu Lima Beleza & Estética",
@@ -40,30 +40,24 @@
 
 <main>
 
-  <section id="inicio" class="cine" style="--altura: 400vh">
+  <section id="inicio" class="cine">
     <div class="cine-palco">
+      <video class="cine-video" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-hidden="true"
+             data-desktop="assets/video/abertura.mp4" data-celular="assets/video/abertura-celular.mp4"
+             data-poster-desktop="assets/video/inicio.webp" data-poster-celular="assets/video/inicio-celular.webp"></video>
       <canvas class="cine-canvas" aria-hidden="true"></canvas>
       <div class="cine-vinheta"></div>
 
-      <div class="momento" data-de="0" data-ate="0.3">
+      <div class="momento">
         <div class="painel painel--vidro">
           <h1 class="titulo-abertura">Realce sua beleza, <em>cuide de você.</em></h1>
-          <p class="apoio">Espaço Malu Lima · Beleza &amp; Estética no bairro Olinda, em Uberaba.</p>
-        </div>
-      </div>
-      <div class="momento momento--direita" data-de="0.38" data-ate="0.66">
-        <div class="painel painel--vidro">
-          <p class="destaque">Limpeza de pele, sobrancelhas, massagem e unhas, feitas com capricho pela Malu.</p>
-        </div>
-      </div>
-      <div class="momento momento--centro" data-de="0.74" data-ate="1">
-        <div class="painel painel--vidro">
-          <p class="destaque">O café já está passado. Seu horário está esperando.</p>
+          <p class="apoio">Limpeza de pele, sobrancelhas, massagem e unhas no bairro Olinda, em Uberaba. O cafezinho já está passado.</p>
           <a class="botao js-whats" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
         </div>
       </div>
 
-      <div class="cine-dica" aria-hidden="true"><span></span>role</div>
+      <button type="button" class="cine-pausa" aria-label="Pausar vídeo"><span class="ic-pausa" aria-hidden="true"></span><span class="ic-tocar" aria-hidden="true"></span></button>
+      <a href="#sobre" class="cine-dica" aria-label="Ir para Sobre"><span></span>role</a>
     </div>
   </section>
 
